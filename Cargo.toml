@@ -1,0 +1,15 @@
+[package]
+name = "aoc"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+htmd = "0.7.0"
+rpassword = "7.5.5"
+scraper = "0.29.0"
+ureq = "3.5.2"
+
+[profile.release]
+debug = true      # keep symbols for profiling
+codegen-units = 1
+lto = "thin"
