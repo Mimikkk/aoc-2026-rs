@@ -1,8 +1,15 @@
+mod examples;
 mod scaffold;
 mod solutions;
+mod watch;
 mod web;
 
-use std::{path::Path, process::Command, time::Instant};
+use std::{
+    panic::{AssertUnwindSafe, catch_unwind},
+    path::Path,
+    process::Command,
+    time::Instant,
+};
 
 const USAGE: &str = "\
 Advent of Code helper
@@ -10,8 +17,10 @@ Advent of Code helper
 usage:
   aoc add <yy/d>             download puzzle + input, create the solution file with example tests
                              (rerun after solving part 1 to fill in the part 2 test)
-  aoc run [yy/d | yy | all] [part]
-                             run solutions on your input (default: most recently added day)
+  aoc run [yy/d | yy | all] [part] [--check]
+                             run solutions on your input (default: most recently added day);
+                             --check runs the examples first and skips parts that fail them
+  aoc watch [yy/d]           rebuild + rerun examples and input on every change to src/ or examples/
   aoc test [yy/d]            run the example tests for a day (default: most recently added day)
   aoc login                  log in again / replace the stored session cookie
 
@@ -38,6 +47,11 @@ fn main() {
         },
         Some("run") => run(rest),
         Some("test") => test(rest),
+        Some("watch") => match rest {
+            [] => latest_day().and_then(|(y, d)| watch::watch(y, d)),
+            [target] => day_target(target).and_then(|(y, d)| watch::watch(y, d)),
+            _ => Err("usage: aoc watch [yy/d]".into()),
+        },
         Some("login") => web::login().map(drop),
         Some("-h" | "--help" | "help") => {
             println!("{USAGE}");
@@ -128,6 +142,8 @@ fn run(args: &[String]) -> Result<(), String> {
         return cargo(&["run", "--release", "--quiet"], &extra);
     }
 
+    let check = args.iter().any(|a| a == "--check");
+    let args: Vec<String> = args.iter().filter(|a| *a != "--check").cloned().collect();
     let (selected, part): (Vec<_>, Option<u8>) = {
         let part = match args.get(1) {
             Some(p) => Some(
@@ -163,11 +179,15 @@ fn run(args: &[String]) -> Result<(), String> {
     for &&(year, day, p1, p2) in &selected {
         let input = web::input(year, day)?;
         println!("== {year} day {day:02} ==");
-        if part.is_none_or(|p| p == 1) {
-            timed("part 1", || p1(&input));
-        }
-        if part.is_none_or(|p| p == 2) {
-            timed("part 2", || p2(&input));
+        let examples = if check {
+            Some(examples::load(year, day)?)
+        } else {
+            None
+        };
+        for (n, solve) in [(1, p1), (2, p2)] {
+            if part.is_none_or(|p| p == n) {
+                run_part(n, solve, &input, examples.as_ref());
+            }
         }
     }
     if selected.len() > 1 {
@@ -176,10 +196,40 @@ fn run(args: &[String]) -> Result<(), String> {
     Ok(())
 }
 
-fn timed(label: &str, f: impl FnOnce() -> String) {
+/// Runs a solver, turning a panic (e.g. `todo!()`) into `None` so the other part still runs.
+fn solve_safely(solve: solutions::Solver, input: &str) -> Option<String> {
+    catch_unwind(AssertUnwindSafe(|| solve(input))).ok()
+}
+
+fn run_part(n: u8, solve: solutions::Solver, input: &str, examples: Option<&examples::Examples>) {
+    if let Some(examples) = examples {
+        let mut ok = true;
+        for (i, ex) in examples.part(n).iter().enumerate() {
+            let label = format!("part {n}: example #{}", i + 1);
+            let Some(expected) = ex.expected() else {
+                println!("{label}  ? no answer in the examples JSON");
+                continue;
+            };
+            match solve_safely(solve, &ex.input.text()) {
+                Some(got) if got == expected => println!("{label}  ✓ {got}"),
+                Some(got) => {
+                    ok = false;
+                    println!("{label}  ✗ expected {expected}, got {got}");
+                }
+                None => {
+                    ok = false;
+                    println!("{label}  ✗ panicked");
+                }
+            }
+        }
+        if !ok {
+            println!("part {n}: skipped real input (examples failing)");
+            return;
+        }
+    }
     let start = Instant::now();
-    let out = f();
-    println!("{label}: {out:<20} ({:.2?})", start.elapsed());
+    let out = solve_safely(solve, input).unwrap_or_else(|| "panicked".into());
+    println!("part {n}: {out:<20} ({:.2?})", start.elapsed());
 }
 
 fn test(args: &[String]) -> Result<(), String> {

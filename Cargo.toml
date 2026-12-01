@@ -7,9 +7,18 @@ edition = "2024"
 htmd = "0.7.0"
 rpassword = "7.5.5"
 scraper = "0.29.0"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
 ureq = "3.5.2"
 
 [profile.release]
 debug = true      # keep symbols for profiling
 codegen-units = 1
 lto = "thin"
+
+# used by `aoc watch`: optimized but quick to rebuild
+[profile.watch]
+inherits = "release"
+lto = false
+codegen-units = 16
+incremental = true
