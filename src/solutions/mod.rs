@@ -5,9 +5,17 @@ pub mod y2026;
 pub type Solver = fn(&str) -> String;
 
 /// `(year, day, part1, part2)` for every solution file, sorted.
-pub const ALL: &[(u16, u8, Solver, Solver)] = &[(
-    2026,
-    1,
-    |i| y2026::d01::part1(i).to_string(),
-    |i| y2026::d01::part2(i).to_string(),
-)];
+pub const ALL: &[(u16, u8, Solver, Solver)] = &[
+    (
+        2026,
+        1,
+        |i| y2026::d01::part1(i).to_string(),
+        |i| y2026::d01::part2(i).to_string(),
+    ),
+    (
+        2026,
+        2,
+        |i| y2026::d02::part1(i).to_string(),
+        |i| y2026::d02::part2(i).to_string(),
+    ),
+];
