@@ -23,32 +23,23 @@ fn can_fit(barcode: &[u8], size: usize) -> bool {
 }
 
 pub fn part1(input: &str) -> impl std::fmt::Display {
-    let barcodes = input;
-
-    let mut result = 0;
-
-    'outer: for barcode in barcodes.lines() {
-        for i in 1..=barcode.len() {
-            if can_fit(&barcode.as_bytes(), i) {
-                result += i;
-                continue 'outer;
-            }
-        }
-    }
-
-    result
+    input
+        .lines()
+        .map(|barcode| {
+            (1..=barcode.len())
+                .find(|&i| can_fit(barcode.as_bytes(), i))
+                .unwrap_or(0)
+        })
+        .sum::<usize>()
 }
 
 pub fn part2(input: &str) -> impl std::fmt::Display {
     let barcode: String = input.lines().collect();
+    let bytes = barcode.as_bytes();
 
-    for i in 1..=barcode.len() {
-        if can_fit(&barcode.as_bytes(), i) {
-            return i;
-        }
-    }
-
-    0
+    (1..=barcode.len())
+        .find(|&i| can_fit(&bytes, i))
+        .unwrap_or(0)
 }
 
 #[cfg(test)]
