@@ -12,6 +12,7 @@ checksum = "320119579fcad9c21884f5c4861d16174d0e06250625266f50fe6898340abefa"
 name = "aoc"
 version = "0.1.0"
 dependencies = [
+ "fstrs",
  "htmd",
  "rpassword",
  "scraper",
@@ -150,6 +151,12 @@ dependencies = [
  "miniz_oxide",
  "zlib-rs",
 ]
+
+[[package]]
+name = "fstrs"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7f35418b27c855b37f8e95e844444f9f6c277fde55562ba7b5674552f99fd1ed"
 
 [[package]]
 name = "getopts"

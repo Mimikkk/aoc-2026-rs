@@ -4,6 +4,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+fstrs = "0.1.0"
 htmd = "0.7.0"
 rpassword = "7.5.5"
 scraper = "0.29.0"
