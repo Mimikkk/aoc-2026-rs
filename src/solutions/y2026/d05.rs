@@ -60,14 +60,14 @@ fn parse_actions(input: &str) -> Vec<Action> {
 pub fn part1(input: &str) -> impl std::fmt::Display {
     let actions = parse_actions(input);
 
-    fn recurse(reached: &mut HashSet<usize>, value: usize, actions: &[Action], depth: usize) {
-        reached.insert(value);
+    fn recurse(seen: &mut HashSet<usize>, value: usize, actions: &[Action], depth: usize) {
+        seen.insert(value);
         if depth == 0 {
             return;
         };
 
         for action in actions {
-            recurse(reached, action.apply_to(value), actions, depth - 1);
+            recurse(seen, action.apply_to(value), actions, depth - 1);
         }
     }
 
@@ -79,13 +79,13 @@ pub fn part1(input: &str) -> impl std::fmt::Display {
 pub fn part2(input: &str) -> impl std::fmt::Display {
     let actions = parse_actions(input);
 
-    fn recurse(reached: &mut HashSet<usize>, value: usize, actions: &[Action]) {
-        if value > 9999 || !reached.insert(value) {
+    fn recurse(seen: &mut HashSet<usize>, value: usize, actions: &[Action]) {
+        if value > 9999 || !seen.insert(value) {
             return;
         }
 
         for action in actions {
-            recurse(reached, action.apply_to(value), actions);
+            recurse(seen, action.apply_to(value), actions);
         }
     }
 
