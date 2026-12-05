@@ -63,12 +63,16 @@ impl Action {
     }
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display {
-    let available_actions: Vec<Action> = input
+fn parse_actions(input: &str) -> Vec<Action> {
+    input
         .split_whitespace()
         .map(str::parse)
         .collect::<Result<_, _>>()
-        .unwrap();
+        .unwrap()
+}
+
+pub fn part1(input: &str) -> impl std::fmt::Display {
+    let actions = parse_actions(input);
 
     fn recurse(reached: &mut HashSet<usize>, value: usize, actions: &[Action], depth: usize) {
         reached.insert(value);
@@ -81,17 +85,13 @@ pub fn part1(input: &str) -> impl std::fmt::Display {
         }
     }
 
-    let mut reached = HashSet::new();
-    recurse(&mut reached, 0, &available_actions, 3);
-    reached.iter().sum::<usize>()
+    let mut seen = HashSet::new();
+    recurse(&mut seen, 0, &actions, 3);
+    seen.iter().sum::<usize>()
 }
 
 pub fn part2(input: &str) -> impl std::fmt::Display {
-    let available_actions: Vec<Action> = input
-        .split_whitespace()
-        .map(str::parse)
-        .collect::<Result<_, _>>()
-        .unwrap();
+    let actions = parse_actions(input);
 
     fn recurse(reached: &mut HashSet<usize>, value: usize, actions: &[Action]) {
         if value > 9999 {
@@ -108,9 +108,9 @@ pub fn part2(input: &str) -> impl std::fmt::Display {
         }
     }
 
-    let mut reached = HashSet::new();
-    recurse(&mut reached, 0, &available_actions);
-    reached.iter().sum::<usize>()
+    let mut seen = HashSet::new();
+    recurse(&mut seen, 0, &actions);
+    seen.iter().sum::<usize>()
 }
 
 #[cfg(test)]
