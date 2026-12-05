@@ -6,59 +6,45 @@ use std::{collections::HashSet, num::ParseIntError, str::FromStr};
 use fstrs::f;
 #[derive(Debug)]
 enum Action {
-    AppendDigit(usize),
-    RemoveDigit,
+    Append(usize),
+    Remove,
     Multiply(usize),
-    IntegerDivide(usize),
-    ConvertToOctal,
-    ConvertToDigits(usize, usize),
+    Divide(usize),
+    Octal,
+    Replace(String, String),
 }
 
 impl FromStr for Action {
     type Err = ParseIntError;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
-        let inner = s.get(1..s.len().saturating_sub(1)).unwrap_or("");
+        let inner = s.trim_matches(['[', ']']);
 
-        if inner == "oct" {
-            return Ok(Action::ConvertToOctal);
-        }
-
-        if inner == "bksp" {
-            return Ok(Action::RemoveDigit);
-        }
-
-        if let Some(value) = inner.strip_prefix('*') {
-            return Ok(Action::Multiply(value.parse()?));
-        }
-
-        if let Some(value) = inner.strip_prefix('/') {
-            return Ok(Action::IntegerDivide(value.parse()?));
-        }
-
-        if let Some((from, to)) = inner.split_once("->") {
-            return Ok(Action::ConvertToDigits(from.parse()?, to.parse()?));
-        }
-
-        Ok(Action::AppendDigit(inner.parse()?))
+        Ok(if inner == "oct" {
+            Self::Octal
+        } else if inner == "bksp" {
+            Self::Remove
+        } else if let Some(v) = inner.strip_prefix('*') {
+            Self::Multiply(v.parse()?)
+        } else if let Some(v) = inner.strip_prefix('/') {
+            Self::Divide(v.parse()?)
+        } else if let Some((from, to)) = inner.split_once("->") {
+            Self::Replace(from.to_owned(), to.to_owned())
+        } else {
+            Self::Append(inner.parse()?)
+        })
     }
 }
 
 impl Action {
     fn apply_to(&self, value: usize) -> usize {
         match self {
-            Action::AppendDigit(v) => (value.to_string() + &v.to_string())
-                .parse::<usize>()
-                .unwrap(),
-            Action::RemoveDigit => value / 10,
+            Action::Append(v) => f!(value "" v).parse::<usize>().unwrap(),
+            Action::Remove => value / 10,
             Action::Multiply(v) => value * v,
-            Action::IntegerDivide(v) => value / v,
-            Action::ConvertToOctal => f!(value:o).parse::<usize>().unwrap(),
-            Action::ConvertToDigits(a, b) => value
-                .to_string()
-                .replace(&a.to_string(), &b.to_string())
-                .parse::<usize>()
-                .unwrap(),
+            Action::Divide(v) => value / v,
+            Action::Octal => f!(value:o).parse::<usize>().unwrap(),
+            Action::Replace(from, to) => f!(value).replace(from, to).parse::<usize>().unwrap(),
         }
     }
 }
@@ -94,12 +80,7 @@ pub fn part2(input: &str) -> impl std::fmt::Display {
     let actions = parse_actions(input);
 
     fn recurse(reached: &mut HashSet<usize>, value: usize, actions: &[Action]) {
-        if value > 9999 {
-            return;
-        }
-
-        let already_there = reached.insert(value);
-        if !already_there {
+        if value > 9999 || !reached.insert(value) {
             return;
         }
 
