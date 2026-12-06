@@ -36,4 +36,10 @@ pub const ALL: &[(u16, u8, Solver, Solver)] = &[
         |i| y2026::d05::part1(i).to_string(),
         |i| y2026::d05::part2(i).to_string(),
     ),
+    (
+        2026,
+        6,
+        |i| y2026::d06::part1(i).to_string(),
+        |i| y2026::d06::part2(i).to_string(),
+    ),
 ];
