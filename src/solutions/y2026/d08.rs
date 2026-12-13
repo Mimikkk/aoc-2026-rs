@@ -3,8 +3,6 @@
 
 use std::str::FromStr;
 
-use fstrs::{print, println};
-
 #[derive(Debug)]
 struct Parameters {
     seed: String,
@@ -38,12 +36,12 @@ impl FromStr for Parameters {
 }
 
 pub fn part1(input: &str) -> impl std::fmt::Display {
-    let parameters = input.parse::<Parameters>().unwrap();
+    let Parameters { seed, length, start } = input.parse().unwrap();
 
-    let start_index = parameters.start - 1;
-    let end_index = start_index + parameters.length;
+    let start_index = start - 1;
+    let end_index = start_index + length;
 
-    let mut str = parameters.seed.clone();
+    let mut str = seed.clone();
 
     let mut offset = 0;
     let mut i = 1;
@@ -57,9 +55,30 @@ pub fn part1(input: &str) -> impl std::fmt::Display {
     str[start_index..end_index].to_string()
 }
 
+fn size_of_step(step: usize) -> usize {
+    step * (step + 1) / 2
+}
+
+fn char_at(seed: &str, position: usize) -> char {
+    if position < seed.len() {
+        return seed.chars().nth(position).unwrap() ;
+    }
+
+    let i = position - seed.len();
+    let previous_step = ((8 * i + 1).isqrt() - 1) / 2;
+    let step = previous_step + 1;
+    let index_in_chunk = i - size_of_step(previous_step);
+
+    char_at(seed, 2 * step - 2 - index_in_chunk)
+}
+
 pub fn part2(input: &str) -> impl std::fmt::Display {
-    let _ = input;
-    "todo"
+    let Parameters { seed, length, start } = input.parse().unwrap();
+
+    let start_index = start + 100_000_000_000_000 - 1;
+    let end_index = start_index + length;
+
+    (start_index..end_index).map(|i| char_at(&seed, i)).collect::<String>()
 }
 
 #[cfg(test)]
@@ -73,7 +92,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "part 2 not unlocked yet - rerun `aoc add` after solving part 1"]
     fn part2_example() {
         check(2026, 8, 2, |i| part2(i).to_string());
     }

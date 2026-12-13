@@ -9,5 +9,14 @@
       "answer": "dceacbed"
     }
   ],
-  "part2": []
+  "part2": [
+    {
+      "input": [
+        "Seed: abcde",
+        "Password start: 60",
+        "Password length: 8"
+      ],
+      "answer": "edebcaac"
+    }
+  ]
 }
